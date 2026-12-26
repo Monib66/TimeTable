@@ -5,99 +5,222 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Software Design Project</title>
     <style>
-        :root {
-            --navy: #003158;       /* header + buttons */
-            --navy-dark: #00203a;  /* button border / pressed */
-            --gold: #e0b73a;       /* hover accent */
-            --text-light: #f6ebeb;
-        }
-
         body {
-            margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f3f5f8;
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: var(--gold);
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        color: var(--text-light);
+        padding: 12px 5%;
+        border-bottom: 4px solid var(--gold);
+    }
+
+    .logo {
+        height: 70px;
+        width: auto;
+        padding: 6px;
+        border-radius: 8px;
+    }
+    .line{
+        height: 13px;
+        background-color: blue;
+        margin: 10px;
+    }
+    .tages{
+        display: flex;            
+        justify-content: center;  
+        gap: 16px;
+        flex: 1px;              
+        flex-wrap: wrap; ;
+        margin-bottom: 0px;
+        height: 27px;
+    }
+    .box {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        font-family: system-ui, sans-serif;
+        font-size: 20px;
+        padding: 16px 24px;
+        background-color: #0dd6e4;
+        color: white;
+        border-top-left-radius: 30px;
+        border-top-right-radius: 30px;
+        height: 10px;
+        width: 90%;
+        max-width: 135px;
+    }
+    .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        box-sizing: border-box;
+        width: 200px;
+        max-width: 45%;
+        height: 48px;
+        font-size: 20px;
+        text-decoration: none;
+        color: #ffffff;
+        background-color: navajowhite;
+        border: 2px solid 
+        border-radius: 24px;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn:hover,
+    .btn:focus-visible {
+        background-color: var(--gold);
+        color: var(--navy-dark);
+    }
+
+    .table table {
+        width: 90%;
+        max-width: 1000px;
+        margin: 16px auto;         
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-family: system-ui, sans-serif;
+        font-size: 20px;
+        background-color: antiquewhite;
+        border-radius: 6px;
+        height: 400px;
+    }
+
+    .table th,
+    .table td {
+        padding: 6px 4px;
+        text-align: center;
+        border-bottom: 1px solid white;
+    }
+
+    .table tbody tr:hover { background-color: #f9fafb; }
+    #side-menu {
+        position: fixed;        
+        top: 0;
+        left: -220px;             
+        width: 220px;
+        height: 100%;
+        background-color: rgb(171, 203, 10);
+        display: flex;
+        flex-direction:column;   
+        transition: left 0.3s;
+        z-index: 5;
+        padding-top: 90px;
         }
 
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 24px;
-            background-color: var(--navy);
-            color: var(--text-light);
-            padding: 24px 5%;
-            border-bottom: 5px solid var(--gold);
+        #side-menu.open {
+        left:0px;            
         }
 
+        #side-menu a {
+        color: black;
+        padding: 16px;
+        text-decoration: none;
+        }
+        .empty{
+            height: 19px;
+        }
+        #menu-btn{
+            height: 50px;
+            width: 50px;
+            z-index: 10;
+            position: absolute;
+            left: 10px;
+            background: none;
+            border: none;
+            font-size: 40px;
+            align-content: center;
+            cursor: pointer;
+        }
+        #search-bar main {
+            margin-left: 400%;
+            margin-bottom: 20px;
+            width: 250px;
+            font-size: 16px;
+            border: 2px solid var(--navy);
+            border-radius: 20px;
+            background-color: gray;
+            align-self: center;
+            
+        }
+        .main{
+            background-color: #0dd6e4;
+        }
         
-        .logo {
-            height: 110px;
-            width: auto;
-        }
-
-        .titles h1 {
-            margin: 0;
-            font-size: 36px;
-        }
-
-        .titles h2 {
-            margin: 6px 0 0;
-            font-size: 24px;
-            font-weight: normal;
-            color: var(--gold);
-        }
-
-        .button-raw {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-            margin-top: 40px;
-        }
-
-        .btn {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            box-sizing: border-box;
-            width: 500px;
-            max-width: 90%;
-            height: 104px;
-            font-size: 39px;
-            text-decoration: none;
-            color: #ffffff;
-            background-color: var(--navy);
-            border: 2px solid var(--navy-dark);
-            border-radius: 6px;
-            transition: background-color 0.2s, color 0.2s;
-        }
-
-        .btn:hover,
-        .btn:focus-visible {
-            background-color: var(--gold);
-            color: var(--navy-dark);
-        }
-
-        @media (max-width: 600px) {
-            header { flex-direction: column; text-align: center; }
-            .titles h1 { font-size: 26px; }
-            .titles h2 { font-size: 19px; }
-            .btn { font-size: 28px; height: 80px; }
-        }
     </style>
 </head>
 <body>
     <header>
-        <img class="logo" src="girne american logo.png" 
-        <div class="titles">
-            <h1>Girne American University</h1>
-            <h2>Faculty of Engineering</h2>
-        </div>
+        <button id="menu-btn" >&#9776</button>
+        <img class="logo" src="images.png">
     </header>
+    <nav id="side-menu">
+        <a href="indax.html">TimeTable</a>
+        <a href="Timetable.html">Full Timetable</a>
+        <a href="Adviser.html">Advisor</a>
+    </nav>
+    <section class="line">
 
-    <div class="button-raw">
-        <a class="btn" href="time table.html">Timetable</a>
-        <a class="btn" href="Adviser.html">Advisor</a>
+    </section>
+    <section class="tools">
+        <button class="main">semester</button>
+        <input type="" id="search-bar" placeholder="corse code">
+    </section>
+    <div class="tages">
+        <div class="box"></div>
+        <div class="box"></div>
+        <div class="box"></div>
+        <div class="box"></div>
+        <div class="box"></div>
     </div>
+     </section>
+        <section class="table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>      </th>
+                            <th>Monday</th>
+                            <th>Tusday</th>
+                            <th>Wednesday</th>
+                            <th>Thuesday</th>
+                            <th>Friday</th>
+                        </tr>
+                    </thead>
+                        <tbody>
+                            <tr>
+                                <td>09:00</td>
+                            </tr>
+                            <tr>
+                                <td>10:00</td>
+                            </tr>
+                            <tr>
+                                <td>11:00</td>
+                            </tr>
+                            <tr>
+                                <td>12:00</td>
+                            </tr>
+                            <tr>
+                                <td>13:00</td>
+                            </tr>
+                            <tr>
+                                <td>14:00</td>
+                            </tr>
+                            <tr>
+                                <td>15:00</td>
+                            </tr>
+                            <tr>
+                                <td>16:00</td>
+                            </tr>
+                        </tbody>
+                </table>
+        </section>
+
+        <script src = "script.js"></script>
 </body>
 </html>
