@@ -137,6 +137,7 @@
 
     </section>
     <div class="tages">
+        <div class="box">ALL</div>
         <div class="box1">Computer Engineering</div>
         <div class="box">Electrical & Electronic Engineering</div>
         <div class="box">Civil Engineering</div>
@@ -162,28 +163,28 @@
                     </thead>
                         <tbody>
                             <tr>
-                                <td>09:00</td>
+                                <td>09:00-10:00</td>
                             </tr>
                             <tr>
-                                <td>10:00</td>
+                                <td>10:00-11:00</td>
                             </tr>
                             <tr>
-                                <td>11:00</td>
+                                <td>11:00-12:00</td>
                             </tr>
                             <tr>
-                                <td>12:00</td>
+                                <td>12:00-13:00</td>
                             </tr>
                             <tr>
-                                <td>13:00</td>
+                                <td>13:00-14:00</td>
                             </tr>
                             <tr>
-                                <td>14:00</td>
+                                <td>14:00-15:00</td>
                             </tr>
                             <tr>
-                                <td>15:00</td>
+                                <td>15:00-16:00</td>
                             </tr>
                             <tr>
-                                <td>16:00</td>
+                                <td>16:00-17:00</td>
                             </tr>
                         </tbody>
                 </table>
