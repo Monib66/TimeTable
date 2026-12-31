@@ -41,7 +41,7 @@ let selectedDepartment = "Computer Engineering";
 const yearNames = ["1st year", "2nd year", "3rd year", "4th year"];
 const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const tableRows = document.querySelectorAll('.table tbody tr');
-const semesterBtn = document.querySelector('.main');
+const semesterBtn = document.querySelector('.main2');
 
 //  TABLE 
 function prepareTable() {
