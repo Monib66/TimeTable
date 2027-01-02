@@ -104,36 +104,117 @@ const departmentBtn = document.querySelector('.main');
 const semesterBtn = document.querySelector('.main2');   // the "Filter" button
 const defaultFilterText = semesterBtn ? semesterBtn.textContent : '';
 
-// ===== TABLE =====
-function prepareTable() {
-    tableRows.forEach(row => {
-        while (row.cells.length < weekDays.length + 1) {
-            row.insertCell();
+// ===== TABLE: draws curvy course blocks =====
+const blockColors = ["#ffd6e0", "#d6f5e3", "#d9e4ff", "#fff1c1", "#e7d9ff", "#ffe0c7"];
+
+function injectBlockStyle() {
+    if (document.getElementById('block-style')) return;
+    const style = document.createElement('style');
+    style.id = 'block-style';
+    style.textContent = `
+        .table td.course-cell {
+            position: relative;
+            padding: 0;
         }
+        .course-block {
+            position: absolute;
+            inset: 4px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 4px;
+            border-radius: 16px;
+            color: #222;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            animation: blockIn 0.25s ease;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .course-block:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+        }
+        .course-code {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .course-name {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+        @keyframes blockIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+function makeBlock(course, colorIndex, span) {
+    const block = document.createElement('div');
+    block.className = 'course-block';
+    block.style.background = blockColors[colorIndex % blockColors.length];
+
+    const code = document.createElement('div');
+    code.className = 'course-code';
+    code.textContent = course.code;
+    block.appendChild(code);
+
+    // the name only fits in blocks that are 2 hours or longer
+    if (course.name && span >= 2) {
+        const name = document.createElement('div');
+        name.className = 'course-name';
+        name.textContent = course.name;
+        block.appendChild(name);
+    }
+    return block;
+}
+
+function drawTable(list) {
+    injectBlockStyle();
+    const rows = Array.from(tableRows);
+    const firstHour = parseInt(rows[0].cells[0].textContent);   // 9 from "09:00-10:00"
+
+    // 1. an empty grid: one spot for every hour and every day
+    const grid = rows.map(() => weekDays.map(() => null));
+
+    // 2. put every session on the grid
+    list.forEach((course, courseIndex) => {
+        course.sessions.forEach(session => {
+            const col = weekDays.indexOf(session.day);
+            const startRow = parseInt(session.start) - firstHour;
+            if (col < 0 || startRow < 0 || startRow >= rows.length) return;
+
+            const span = Math.min(session.hours, rows.length - startRow);
+            for (let h = 0; h < span; h++) {
+                grid[startRow + h][col] = { course, color: courseIndex, first: h === 0, span };
+            }
+        });
+    });
+
+    // 3. rebuild every row from the grid
+    rows.forEach((row, r) => {
+        while (row.cells.length > 1) row.deleteCell(1);   // keep only the time cell
+
+        weekDays.forEach((day, c) => {
+            const spot = grid[r][c];
+            if (spot && !spot.first) return;   // already covered by the block above
+
+            const td = row.insertCell();
+            if (spot) {
+                td.rowSpan = spot.span;
+                td.className = 'course-cell';
+                td.appendChild(makeBlock(spot.course, spot.color, spot.span));
+            }
+        });
     });
 }
 
 function clearTable() {
-    tableRows.forEach(row => {
-        for (let i = 1; i < row.cells.length; i++) {
-            row.cells[i].textContent = '';
-        }
-    });
-}
-
-function addCourseToTable(course) {
-    course.sessions.forEach(session => {
-        const column = weekDays.indexOf(session.day) + 1;
-        const startHour = parseInt(session.start);
-        for (let h = 0; h < session.hours; h++) {
-            const label = String(startHour + h).padStart(2, '0') + ':00';
-            tableRows.forEach(row => {
-                if (row.cells[0].textContent.trim().startsWith(label)) {
-                    row.cells[column].textContent = course.code;
-                }
-            });
-        }
-    });
+    drawTable([]);
 }
 
 // ===== PICK MENUS (built by JavaScript) =====
@@ -198,7 +279,6 @@ function injectPickStyle() {
     `;
     document.head.appendChild(style);
 }
-
 function showPickMenu(titleText, options, onPick, anchor) {
     closePickMenu();
     injectPickStyle();
@@ -229,6 +309,13 @@ function showPickMenu(titleText, options, onPick, anchor) {
     box.style.top = (window.scrollY + r.bottom + 8) + 'px';
     box.style.left = (window.scrollX + r.left) + 'px';
     document.body.appendChild(box);
+}
+function showTimetable(year, semester) {
+    const yearKey = yearNames[Number(year) - 1];
+    const list = courses[selectedDepartment]?.[yearKey]?.[semester.toLowerCase()] || [];
+
+    drawTable(list);
+    semesterBtn.textContent = "Year " + year + " - " + semester;
 }
 
 // ===== FILTER BUTTON: locked until a department is picked =====
@@ -269,18 +356,10 @@ function askSemester(year) {
     }, semesterBtn);
 }
 
-function showTimetable(year, semester) {
-    const yearKey = yearNames[Number(year) - 1];
-    const list = courses[selectedDepartment]?.[yearKey]?.[semester.toLowerCase()] || [];
-
-    clearTable();
-    list.forEach(course => addCourseToTable(course));
-    semesterBtn.textContent = "Year " + year + " - " + semester;
-}
 
 // ===== START (only on the page that has these buttons) =====
 if (departmentBtn && semesterBtn) {
-    prepareTable();
+        drawTable([]);
 
     semesterBtn.style.transition = 'opacity 0.3s';   // smooth fade
     lockFilter();                                    // locked at the start
